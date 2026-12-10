@@ -1,0 +1,97 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vở Toán Vui – Grade 2</title><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#2b3a99">
+<style>
+:root{color-scheme:light;--ink:#2b3a99;--red:#d6293e;--green:#16804a;--sun:#ffcc33}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Baloo 2","Comic Sans MS",system-ui,sans-serif;color:var(--ink);font-size:20px;background:#fff linear-gradient(#cfe0f5 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(#cfe0f5 1px,transparent 1px),linear-gradient(90deg,#cfe0f5 1px,transparent 1px)}
+main{max-width:640px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 40px 40px;min-height:100vh;position:relative}
+main:before{content:"";position:absolute;left:24px;top:0;bottom:0;width:2px;background:var(--red);opacity:.5}
+h1{font-size:2.2rem;margin:.2em 0}h2{font-size:1.4rem;margin:.4em 0;white-space:pre-line}
+button,input{font:inherit;color:var(--ink);border:3px solid var(--ink);border-radius:14px;background:#fff;padding:10px 14px}
+button{cursor:pointer;font-weight:700}button:focus-visible,input:focus-visible{outline:4px solid var(--sun)}
+.list{display:grid;gap:10px}.list button{text-align:left;display:flex;justify-content:space-between}
+.opts{display:grid;gap:10px;margin:14px 0}.ok{background:#d8f5e4;border-color:var(--green)}.no{background:#ffe0e4;border-color:var(--red)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.pic{font-size:1.8rem;text-align:center;line-height:1.4;overflow-wrap:anywhere}
+.rod{display:inline-block;width:16px;height:120px;margin:3px;border:1px solid #124;background:repeating-linear-gradient(#69c 0 11px,#124 11px 12px)}
+.one{display:inline-block;width:14px;height:14px;margin:3px;background:#b22}
+.fb{font-size:1.3rem;font-weight:700;min-height:1.6em}input{width:100%;text-align:center;font-size:1.8rem;margin:12px 0}
+.go{background:var(--sun);width:100%}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet"></head><body><main id="app"></main>
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[R(0,a.length-1)],S=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const W1="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "),W10=" _ twenty thirty forty fifty sixty seventy eighty ninety".split(" ").slice(1);
+const words=n=>n<20?W1[n]:n==100?"one hundred":W10[n/10|0]+(n%10?"-"+W1[n%10]:"");
+const ord=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
+// q: câu hỏi, a: đáp án, o: lựa chọn (không có o thì bé gõ số), h: hình
+const num=(q,a,h)=>({q,a:String(a),h});
+const mc=(q,a,wrong,h)=>({q,a:String(a),h,o:S([String(a),...S([...new Set(wrong.map(String))].filter(x=>x!=a)).slice(0,3)])});
+const rods=n=>'<span class="rod"></span>'.repeat(n/10|0)+" "+'<span class="one"></span>'.repeat(n%10);
+const coins=n=>"🔟".repeat(n/10|0)+" "+"1️⃣".repeat(n%10);
+const two=()=>R(2,9)*10+R(1,9),sw=n=>(n%10)*10+(n/10|0);
+
+const T={
+"🧱 Chục và đơn vị":[
+()=>{const n=two();return num("Which number is represented?",n,P([rods,coins])(n))},
+()=>{const n=two();return mc("Write the number in words: "+n,words(n),[words(sw(n)),words(n+1),words(n-1),words(n+10>99?n-10:n+10)])},
+()=>{const n=two(),t=P([1,0]);return num(`What is the ${t?"tens":"ones"} digit in ${n}?`,t?n/10|0:n%10)},
+()=>{const n=two();return num(`In the number ${n}, the digit ${n/10|0} has a value of …`,n-n%10)},
+()=>{const t=R(2,9),o=R(1,9);return num(`This number has ${t} tens and ${o} ones. Which number is it?`,t*10+o)}],
+"⚖️ So sánh và làm tròn":[
+()=>{let n=two();if(n%10==5)n++;return num(`${n} rounds to … (nearest ten)`,Math.round(n/10)*10)},
+()=>{const d=P([1,10]),m=P([1,-1]),n=R(11,89);return num(`What is ${d} ${m>0?"more":"less"} than ${n}?`,n+d*m)},
+()=>{const t=R(2,8),o=R(1,9);return num(`My number is between ${t*10} and ${t*10+10}. It has ${o} ones. What is it?`,t*10+o)},
+()=>{const s=new Set;while(s.size<3)s.add(R(11,99));const a=[...s],big=P([1,0]),f=x=>[...x].sort((p,q)=>big?q-p:p-q).join(", ");return mc(`Order from ${big?"largest to smallest":"smallest to largest"}: ${a.join(", ")}`,f(a),[a.join(", "),[...a].reverse().join(", "),[...a].sort((p,q)=>big?p-q:q-p).join(", "),[a[1],a[0],a[2]].join(", ")])},
+()=>{const t=R(2,8);return mc(`Which number rounds to ${t*10}?`,t*10+P([-4,-3,-2,1,2,3,4]),[t*10+P([5,6,7]),t*10-P([6,7,8]),t*10+12])},
+()=>{const n=R(23,48);return mc("Estimate: about how many strawberries?",Math.round((n%10==5?n+1:n)/10)*10,[10,20,30,40,50,60],"🍓".repeat(n%10==5?n+1:n))}],
+"🚶 Xếp hàng thứ tự":[
+()=>{const n=R(3,12);return mc(`You are just before the ${ord(n)} person in line. What place are you?`,ord(n-1),[ord(n),ord(n+1),ord(n-2),ord(n+2)])},
+()=>{const n=R(3,14);return num(`How many people are standing before the ${ord(n)} person?`,n-1)},
+()=>{const a=S("Ashley Brown Tom Jane Coby Sher Ed Ryan Jay Kim".split(" ")),i=R(1,8);return mc(`${a[0]} is first. Who is in the ${ord(i+1)} place?`,a[i],a,a.map(x=>"🧍"+x).join(" → "))}],
+"➕ Phép tính":[
+()=>{const a=R(12,69),b=R(5,99-a);return P([num(`${a} + ${b} = ?`,a+b),num(`${a+b} − ${b} = ?`,a),num(`… + ${b} = ${a+b}`,a),num(`${a+b} − … = ${a}`,b)])},
+()=>{const a=R(20,60),b=R(11,39),c=R(10,a+b-10);return num(`${c} + … = ${a} + ${b}`,a+b-c)},
+()=>{const x=R(1,9),y=R(2,9);return num(`Make 10 first, then add: ${x} + ${y} + ${10-x} = ?`,10+y)},
+()=>{const a=R(21,59),b=R(11,19);return mc("Which one is correct?",`${a} + ${b} = ${b} + ${a}`,[`${a} − ${b} = ${b} − ${a}`,`${a} + ${b} = ${a} − ${b}`,`${a} + ${b} = ${a+b+10}`])}],
+"🔤 Từ vựng toán":[
+()=>{const[q,a]=P([["You can ___ in any order: 3 + 7 = 7 + 3","add"],["The ___ between 20 and 10 is 10","difference"],["The ___ of 15 and 25 is 40","total"],["To find 78 + … = 100, ___ 78 from 100","subtract"],["20 students and 23 students. There are 43 students ___","altogether"]]);return mc(q,a,["add","difference","total","subtract","altogether"])},
+()=>{const[q,a,w]=P([["ele + ?","ven",["al","ition","action"]],["add + ?","ition",["al","ven","action"]],["subtr + ?","action",["al","ition","ven"]],["equ + ?","al",["ven","ition","action"]]]);return mc("Match the word: "+q,a,w)},
+()=>{const m=P([1,0]),a=R(11,19),b=R(2,9),w=(x,s,y,z)=>`${words(x)} ${s} ${words(y)} equals ${words(z)}`;return mc(`Read: ${a} ${m?"+":"−"} ${b} = ${m?a+b:a-b}`,w(a,m?"plus":"minus",b,m?a+b:a-b),[w(a,m?"minus":"plus",b,m?a+b:a-b),w(b,m?"plus":"minus",a,m?a+b:a-b),w(a,m?"plus":"minus",b,m?a+b+1:a-b+1)])}],
+"📖 Toán đố":[
+()=>{const a=R(18,55),b=R(12,40),n=P(["Sara","Nathan","Tom","Melissa"]);return P([
+num(`There are ${a} boys and ${b} girls in the playground. How many children are there?`,a+b),
+num(`${n} has ${a+b} star and moon stickers. ${b} are stars. How many moon stickers?`,a),
+num(`There are ${a+b} birds in a tree. ${b} fly away. How many birds are left?`,a),
+num(`${n} has ${a} marbles. Ryan has some too. Together they have ${a+b}. How many does Ryan have?`,b),
+num(`${n} finds ${a} seashells and Ben finds ${b}. How many altogether?`,a+b)])},
+()=>{const c=R(12,38),h=R(3,9),s=R(11,45);return num(`There are ${c+h+s} animals in a field. ${c} are cows and ${h} are horses. The rest are sheep. How many sheep?`,s)}],
+"🌟 Thử thách":[
+()=>{const d=R(1,4)*10,b=R(2,9);return num(`🍩 = ${d} points\n🍔 + 🍩 + 🍔 = ${d+2*b} points\nOne 🍔 = ? points`,b)},
+()=>{const d=S([1,2,3,4,5,6,7,8,9]).slice(0,4).sort(),[a,b,c,e]=d.map(Number),k=P([0,1,2]);return num(`Cards: ${S(d).join("  ")}\nUse each card once to make two 2-digit numbers.\nWhat is the ${["smallest total","largest total","largest difference"][k]}?`,[10*(a+b)+c+e,10*(e+c)+b+a,10*e+c-(10*a+b)][k])}]};
+
+const app=document.getElementById("app");let L,i,score,test,end,timer;
+const store={get:k=>{try{return +localStorage[k]||0}catch{return 0}},set:(k,v)=>{try{localStorage[k]=v}catch{}}};
+function home(){clearInterval(timer);app.innerHTML=`<h1>Vở Toán Vui ✏️</h1><p>Bé chọn một bài để luyện nhé! ⭐ Tổng sao: ${store.get("star")}</p><div class="list"></div>`;
+const l=app.querySelector(".list");[...Object.keys(T),"📝 Thi thử (18 câu, 35 phút)"].forEach(k=>{const b=document.createElement("button"),best=store.get(k);b.innerHTML=`<span>${k}</span><span>${best?"🏅"+best:""}</span>`;b.onclick=()=>start(k);l.append(b)})}
+function start(k){test=!T[k];const g=test?Object.values(T).flat():T[k],n=test?18:10;let d=[];while(d.length<n)d.push(...S(g));
+L=d.slice(0,n).map(f=>f());i=score=0;L.name=k;end=Date.now()+35*60000;if(test)timer=setInterval(()=>{const left=Math.ceil((end-Date.now())/1000),e=document.getElementById("clock");if(e)e.textContent=`⏰ ${left/60|0}:${String(left%60).padStart(2,"0")}`;if(left<=0)finish()},500);show()}
+function show(){const c=L[i];app.innerHTML=`<div class="top"><button id="x">🏠</button><span>Câu ${i+1}/${L.length}</span><span id="clock">⭐ ${test?"":score}</span></div><h2></h2><button id="say" aria-label="Đọc câu hỏi">🔊 Nghe</button><div class="pic">${c.h||""}</div><div class="opts"></div><div class="fb" aria-live="polite"></div>`;
+app.querySelector("h2").textContent=c.q;x.onclick=home;say.onclick=()=>{try{const u=new SpeechSynthesisUtterance(c.q);u.lang="en-GB";u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}};
+const o=app.querySelector(".opts");
+if(c.o)c.o.forEach(v=>{const b=document.createElement("button");b.textContent=v;b.onclick=()=>check(v,b);o.append(b)});
+else{o.innerHTML='<input inputmode="numeric" aria-label="Đáp án" placeholder="?"><button class="go">Trả lời</button>';const inp=o.firstChild,go=()=>inp.value.trim()&&check(String(+inp.value),inp);o.lastChild.onclick=go;inp.onkeydown=e=>{if(e.key=="Enter")go()}}}
+function check(v,el){const c=L[i],ok=v===c.a;if(ok){score++;if(!test)store.set("star",store.get("star")+1)}
+app.querySelectorAll(".opts *").forEach(e=>e.disabled=true);
+if(!test){el.classList.add(ok?"ok":"no");app.querySelector(".fb").textContent=ok?P(["Giỏi lắm! 🎉","Đúng rồi! 🌟","Tuyệt vời! 👏"]):`Chưa đúng. Đáp án là ${c.a}`}
+else c.mine=v;
+const n=document.createElement("button");n.className="go";n.textContent=i+1<L.length?"Câu tiếp theo":"Xem kết quả";n.onclick=()=>++i<L.length?show():finish();app.append(n);if(test)n.click()}
+function finish(){clearInterval(timer);const k=L.name;if(score>store.get(k))store.set(k,score);
+app.innerHTML=`<h1>${score}/${L.length} câu đúng</h1><h2>${score>=L.length*.8?"🏆 Con làm rất tốt!":"💪 Mình luyện thêm nhé!"}</h2><div id="rv"></div><button class="go">Về trang chủ</button>`;
+if(test)L.filter(c=>c.mine!==c.a).forEach(c=>{const p=document.createElement("p");p.style.whiteSpace="pre-line";p.textContent=`❌ ${c.q}\nCon trả lời: ${c.mine??"(chưa làm)"} · Đáp án: ${c.a}`;rv.append(p)});
+app.querySelector(".go").onclick=home}
+home();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
