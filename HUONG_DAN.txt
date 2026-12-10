@@ -1,0 +1,9 @@
+CÁCH ĐƯA GAME LÊN MẠNG
+1. Giải nén file zip.
+2. Vào https://app.netlify.com/drop và kéo cả thư mục toan2 vào (hoặc dùng GitHub Pages).
+3. Gửi link cho phụ huynh. Mở link trên điện thoại:
+   - Android (Chrome): menu ⋮ > Thêm vào màn hình chính / Cài đặt ứng dụng.
+   - iPhone (Safari): nút Chia sẻ > Thêm vào MH chính.
+Sau lần mở đầu tiên, game chạy được khi không có mạng.
+Nhấp đúp index.html trên máy tính vẫn chơi được, nhưng không cài được như ứng dụng.
+Khi sửa game, đổi "toanvui-v1" trong sw.js thành v2 để máy bé tải bản mới.
